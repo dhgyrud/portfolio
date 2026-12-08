@@ -71,7 +71,26 @@ function show(){
   const template=document.getElementById(prefix+location.hash.slice(1))||document.getElementById(prefix+'home');
   if(current===template.id)return fit();
   current=template.id;
-  main.replaceChildren(template.content.cloneNode(true));
+  const content=template.content.cloneNode(true);
+  if(current.endsWith('-wordspan')){
+    const v=content.querySelector('video');
+    if(v){
+      const row=v.parentElement;
+      const gallery=row.parentElement;
+      const slots=Array.from(gallery.children).sort((a,b)=>parseFloat(a.style.top||0)-parseFloat(b.style.top||0));
+      if(slots.length===4 && row!==slots[3]){
+        const still=document.createElement('img');
+        still.src='images/90f9cd35b713f.png';
+        still.alt='시대어록 상세 화면';
+        row.replaceChildren(still);
+        slots[3].replaceChildren(v);
+      }
+      v.muted=true;
+      v.autoplay=v.loop=v.playsInline=v.controls=true;
+      v.poster='images/a6e465b971d77.png';
+    }
+  }
+  main.replaceChildren(content);
   fit();
   scrollTo(0,0);
   const card=main.querySelector('.card');
