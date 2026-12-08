@@ -54,11 +54,21 @@ function fit(){
     layoutDesktop(page,main.clientWidth,available,about);
     return;
   }
-  const scale=Math.min(main.clientWidth/w,current==='1-works'?available/881:about?available/h:Infinity);
+  const base=main.clientWidth/w;
+  const compact=/^1-(home|about|cv|contact)$/.test(current) && available>=h*base*.84;
+  const scale=compact?Math.min(base,available/h):base;
+  document.documentElement.classList.toggle('single-screen',compact);
+  const offset=Math.max(0,(main.clientWidth-w*scale)/2);
+  // Keep the four mobile header links in Packit's coordinate system.
+  for(const link of page.children){
+    const x=parseFloat(link.style.left), y=parseFloat(link.style.top);
+    if(![65,118,159.33,200.66].includes(y)||![20,25].includes(x))continue;
+    link.style.transform='translate('+((x*(base-scale)-offset)/scale)+'px,'+(y*(base-scale)/scale)+'px) scale('+(base/scale)+')';
+  }
   page.style.transform='scale('+scale+')';
   page.style.left=Math.max(0,(main.clientWidth-w*scale)/2)+'px';
-  page.style.top=(about?Math.max(0,(available-h*scale)/2):0)+'px';
-  main.style.height=(about?available:h*scale)+'px';
+  page.style.top='0px';
+  main.style.height=(compact?available:Math.ceil(h*scale))+'px';
 }
 function show(){
   const prefix=innerWidth<=740?'1-':'0-';
@@ -66,6 +76,28 @@ function show(){
   if(current===template.id)return fit();
   current=template.id;
   main.replaceChildren(template.content.cloneNode(true));
+  if(current==='1-packit'){
+    const grid=main.querySelector('img[src$="93d7c9203b5fd.png"]');
+    const frame=grid?.closest('.crop')?.parentElement?.parentElement;
+    const dots=frame?.nextElementSibling;
+    if(frame && dots && parseFloat(dots.style.width)===334.02){
+      const ratio=334/1060;
+      grid.style.transform='matrix(1.20415,0,0,1.536,-34.16,-39.47)';
+      frame.style.height=(467.43*ratio)+'px';
+      frame.firstElementChild.style.height='100%';
+      Object.assign(dots.style,{left:(22+12*ratio)+'px',top:(784+441.71*ratio)+'px',
+        transform:'scale('+(1036*ratio/334.02)+')'});
+    }
+  }
+  if(current==='0-packit'){
+    const grid=main.querySelector('img[src$="93d7c9203b5fd.png"]');
+    const panel=grid?.closest('.crop')?.parentElement?.parentElement?.parentElement;
+    const dots=panel && Array.from(panel.children).find(el=>parseFloat(el.style.width)===1119.03);
+    if(dots){
+      const k=(panel.clientWidth-24)/1119.03;
+      Object.assign(dots.style,{left:'12px',top:'2801px',transform:'scale('+k+')'});
+    }
+  }
   fit();
   scrollTo(0,0);
   const card=main.querySelector('.card');
