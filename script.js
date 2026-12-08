@@ -76,28 +76,6 @@ function show(){
   if(current===template.id)return fit();
   current=template.id;
   main.replaceChildren(template.content.cloneNode(true));
-  if(current==='1-packit'){
-    const grid=main.querySelector('img[src$="93d7c9203b5fd.png"]');
-    const frame=grid?.closest('.crop')?.parentElement?.parentElement;
-    const dots=frame?.nextElementSibling;
-    if(frame && dots && parseFloat(dots.style.width)===334.02){
-      const ratio=334/1060;
-      grid.style.transform='matrix(1.20415,0,0,1.536,-34.16,-39.47)';
-      frame.style.height=(467.43*ratio)+'px';
-      frame.firstElementChild.style.height='100%';
-      Object.assign(dots.style,{left:(22+12*ratio)+'px',top:(784+441.71*ratio)+'px',
-        transform:'scale('+(1036*ratio/334.02)+')'});
-    }
-  }
-  if(current==='0-packit'){
-    const grid=main.querySelector('img[src$="93d7c9203b5fd.png"]');
-    const panel=grid?.closest('.crop')?.parentElement?.parentElement?.parentElement;
-    const dots=panel && Array.from(panel.children).find(el=>parseFloat(el.style.width)===1119.03);
-    if(dots){
-      const k=(panel.clientWidth-24)/1119.03;
-      Object.assign(dots.style,{left:'12px',top:'2801px',transform:'scale('+k+')'});
-    }
-  }
   fit();
   scrollTo(0,0);
   const card=main.querySelector('.card');
