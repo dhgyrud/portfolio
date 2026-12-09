@@ -1400,7 +1400,10 @@ function layoutDesktop(page,width,height,short){
     }else{
       // One common content column for copy, project images, and video.
       const contentLeft=(W-1066*contentScale)/2;
-      place(contentLeft+(x-304)*contentScale,detailTop+(y-65)*contentScale,contentScale);
+      node.style.setProperty('transform-origin','top left','important');
+      node.style.setProperty('left',(contentLeft+(x-304)*contentScale)+'px','important');
+      node.style.setProperty('top',(detailTop+(y-65)*contentScale)+'px','important');
+      node.style.setProperty('transform','scale('+contentScale+')','important');
     }
   }
 }
@@ -1422,8 +1425,8 @@ function syncMenu(page){
  const inset=Math.min(w*.023,44*scale);
  const snap=n=>Math.round(n*devicePixelRatio)/devicePixelRatio;
  Array.from(navigation.children).forEach((a,i)=>{
-   const x=mobile?6-(i?6.16:0)*scale:inset-(i?10:3)*scale;
-   const y=mobile?(i?94+(i-1)*41.33:41)*scale:i?h*.12+(i-1)*59*scale:h*.035;
+   const x=mobile?(i?15.84:21)*scale:inset-(i?10:3)*scale;
+   const y=mobile?(i?109+(i-1)*41.33:55)*scale:i?h*.12+(i-1)*59*scale:h*.035;
    Object.assign(a.style,{left:snap(x)+'px',top:snap(y)+'px',transform:'scale('+scale+')'});
    if(mobile)a.style.setProperty('left',snap(x)+'px','important');
  });
