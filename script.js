@@ -36,7 +36,7 @@ function layoutDesktop(page,width,height,short){
     }else{
       // One common content column for copy, project images, and video.
       const contentScale=(W-304-inset)/1066;
-      place(304+(x-304)*contentScale,65+(y-65)*contentScale,contentScale);
+      place((route==="packit"?252:304)+(x-304)*contentScale,65+(y-65)*contentScale,contentScale);
     }
   }
 }
