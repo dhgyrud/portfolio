@@ -26,23 +26,6 @@ section svg{min-width:1px;min-height:1px}
 video{display:block;width:100%;height:100%;object-fit:contain;background:white}
 html.single-screen,html.single-screen body{overflow:hidden;overscroll-behavior:none;margin:0} .single-screen main{position:fixed;inset:0;overflow:hidden}
 
-/* CV portrait only */
-main img[src="images/fc00dc139d1a9.jpeg"]{-webkit-filter:grayscale(100%) brightness(1.05);filter:grayscale(100%) brightness(1.05)}
-
-/* Keep the flip control behind the interactive parts of the card. */
-.card > button { inset:0; z-index:0 }
-.card > .face { z-index:1; pointer-events:none }
-.card .contact-link { pointer-events:auto; touch-action:manipulation; -webkit-user-select:none; user-select:none }
-.card .contact-link * { pointer-events:none }
-.card .contact-link::before { content:""; position:absolute; inset:-5px -4px }
-@media(max-width:740px){.card .contact-link::before{inset:-3.4px -6px}}
-/* Permanent underline with gaps for descenders */
-.card .contact-link[href*="instagram.com/"]::after {
- content:"";position:absolute;left:0;right:0;top:89%;height:4.65%;pointer-events:none;
- background:linear-gradient(to right,#000 0 41.5%,transparent 41.5% 45%,#000 45% 60.3%,transparent 60.3% 63.8%,#000 63.8% 79.7%,transparent 79.7% 85.8%,#000 85.8%);
-}
-
-.card .contact-link[href^="mailto:"]::after {
- content:"";position:absolute;left:0;right:0;top:89%;height:4.65%;pointer-events:none;
- background:linear-gradient(to right,#000 0 15.4%,transparent 15.4% 18%,#000 18% 29.5%,transparent 29.5% 32.1%,#000 32.1% 44%,transparent 44% 48.6%,#000 48.6%);
-}
+main section > a[hidden]{display:none}
+#navigation{position:absolute;left:0;top:0;width:100%;height:0;overflow:visible;pointer-events:none;z-index:5}
+#navigation>a{pointer-events:auto}

@@ -4,13 +4,12 @@ const original=new WeakMap();
 function layoutDesktop(page,width,height,short){
   const route=current.slice(2);
   const gallery=['works','branding','graphic','web'].includes(route);
-  const scale=gallery?width/1440:short?Math.min(width/1512,height/982):width/1512;
+  const scale=short?Math.min(width/1512,height/982):width/1512;
   const W=width/scale,H=height/scale;
-  const navScale=width/1440/scale;
   const unit=Math.min(width/1910,height/982)/scale;
   const inset=Math.min(width*.023/scale,44*unit);
   if(!original.has(page))original.set(page,parseFloat(page.style.height));
-  const total=short?H:Math.max(H,original.get(page));
+  const total=short?H:Math.max(H,gallery?original.get(page):65+(original.get(page)-65)*(W-304-inset)/1066);
   main.style.height=(short?height:Math.ceil(total*scale))+'px';
   Object.assign(page.style,{width:W+'px',height:total+'px',transform:'scale('+scale+')',left:'0',top:'0'});
   for(const node of page.children){
@@ -22,8 +21,8 @@ function layoutDesktop(page,width,height,short){
       if(!node.classList.contains('card'))node.style.transform='scale('+k+')';
     };
     const menu=[117,178.23,239.45].findIndex(v=>Math.abs(y-v)<1);
-    if(x===41 && y<40)place(31.9*navScale,29.8*navScale,navScale*.745);
-    else if(x===35 && menu>=0)place(25.02*navScale,(92.7+43.6*menu)*navScale,navScale*.79);
+    if(x===41 && y<40)place(inset-3*unit,H*.035,unit);
+    else if(x===35 && menu>=0)place(inset-10*unit,H*.12+menu*59*unit,unit);
     else if(x<32 && y>=920)place(inset-20*unit,total-62*unit,unit);
     else if(route==='home'){
       if(y<150)place(W-inset-943,y-10+H*.012);
@@ -33,16 +32,49 @@ function layoutDesktop(page,width,height,short){
       if(x>1200)place(W-inset-w,H-123);
       else place(W*.25,y+(H-982)*.45);
     }else if(gallery){
-      place(x,y);
+      place((W-635)/2+(x-295),y);
     }else{
-      place(x,y);
+      // One common content column for copy, project images, and video.
+      const contentScale=(W-304-inset)/1066;
+      place(304+(x-304)*contentScale,65+(y-65)*contentScale,contentScale);
     }
   }
 }
 
+const navigation=document.createElement('section');
+navigation.id='navigation';
+document.body.insertBefore(navigation,main);
+const labels=['hyokyungoh','About','Works','Contact'];
+function syncMenu(page){
+ const mobile=current.startsWith('1-');
+ const links=labels.map(label=>page.querySelector(':scope > a[aria-label="'+label+'"]'));
+ if(navigation.dataset.mode!==current[0]){
+   navigation.replaceChildren(...links.map(a=>a.cloneNode(true)));
+   navigation.dataset.mode=current[0];
+ }
+ links.forEach(a=>a.hidden=true);
+ const w=innerWidth,h=innerHeight;
+ const scale=mobile?Math.min(w/402,h/881):Math.min(w/1910,h/982);
+ const inset=Math.min(w*.023,44*scale);
+ const snap=n=>Math.round(n*devicePixelRatio)/devicePixelRatio;
+ Array.from(navigation.children).forEach((a,i)=>{
+   const x=mobile?(w-402*scale)/2+(i?20:25)*scale:inset-(i?10:3)*scale;
+   const y=mobile?(i?118+(i-1)*41.33:65)*scale:i?h*.12+(i-1)*59*scale:h*.035;
+   Object.assign(a.style,{left:snap(x)+'px',top:snap(y)+'px',transform:'scale('+scale+')'});
+ });
+}
+const playback=new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){
+   if(!target.isConnected)continue;
+   if(isIntersecting){target.muted=true;target.play().catch(()=>{})}
+   else target.pause();
+ }
+});
+
 function fit(){
   const page=main.firstElementChild;
-  const about=(current.startsWith('1-') || !['0-branding','0-web','0-graphic'].includes(current)) && /-(home|about|cv|contact|branding|web|graphic)$/.test(current);
+  syncMenu(page);
+  const about=/-(home|about|cv|contact|branding|web|graphic)$/.test(current);
   document.documentElement.classList.toggle('single-screen',about);
   const w=parseFloat(page.style.width), h=parseFloat(page.style.height);
   const available=Math.floor(Math.min(innerHeight,window.visualViewport?.height||innerHeight));
@@ -54,30 +86,23 @@ function fit(){
     layoutDesktop(page,main.clientWidth,available,about);
     return;
   }
-  const base=main.clientWidth/w;
-  const compact=/^1-(home|about|cv|contact)$/.test(current) && available>=h*base*.84;
-  const scale=compact?Math.min(base,available/h):base;
-  document.documentElement.classList.toggle('single-screen',compact);
-  const offset=Math.max(0,(main.clientWidth-w*scale)/2);
-  // Keep the four mobile header links in Packit's coordinate system.
-  for(const link of page.children){
-    const x=parseFloat(link.style.left), y=parseFloat(link.style.top);
-    if(![65,118,159.33,200.66].includes(y)||![20,25].includes(x))continue;
-    link.style.transform='translate('+((x*(base-scale)-offset)/scale)+'px,'+(y*(base-scale)/scale)+'px) scale('+(base/scale)+')';
-  }
+  const scale=Math.min(main.clientWidth/w,about?available/h:Infinity);
   page.style.transform='scale('+scale+')';
   page.style.left=Math.max(0,(main.clientWidth-w*scale)/2)+'px';
-  page.style.top='0px';
-  main.style.height=(compact?available:Math.ceil(h*scale))+'px';
+  page.style.top=(about?Math.max(0,(available-h*scale)/2):0)+'px';
+  main.style.height=(about?available:h*scale)+'px';
 }
 function show(){
   const prefix=innerWidth<=740?'1-':'0-';
   const template=document.getElementById(prefix+location.hash.slice(1))||document.getElementById(prefix+'home');
   if(current===template.id)return fit();
   current=template.id;
+  playback.disconnect();
+  main.querySelectorAll("video").forEach(v=>v.pause());
   main.replaceChildren(template.content.cloneNode(true));
   fit();
   scrollTo(0,0);
+  main.querySelectorAll("video[data-play]").forEach(v=>playback.observe(v));
   const card=main.querySelector('.card');
   if(!card)return;
   const faces=card.querySelectorAll('.face'),button=card.querySelector('button');
@@ -131,23 +156,16 @@ function layoutAbout(page,width,height){
   main.style.height=height+'px';
   Object.assign(page.style,{width:width+'px',height:height+'px',left:'0',top:'0',transform:'none'});
   const [logo,name,photos,description,...menu]=page.children;
-  const copyright=menu.pop();
   const unit=Math.min(width/1910,height/982);
   const inset=Math.min(width*.023,44*unit);
   const place=(node,x,y,scale)=>{
     Object.assign(node.style,{left:x+'px',top:y+'px',transform:'scale('+scale+')'});
   };
-  const navScale=width/1440;
-  place(logo,31.9*navScale,29.8*navScale,navScale*.745);
-  menu.forEach((item,i)=>place(item,25.02*navScale,(92.7+43.6*i)*navScale,navScale*.79));
+  place(logo,inset-3*unit,height*.035,unit);
+  menu.forEach((item,i)=>place(item,inset-10*unit,height*.12+i*59*unit,unit));
   place(name,(width-319*unit)/2,height*.342,unit);
   const rowScale=Math.min(width*.88/1448,height*.278/270);
   place(photos,(width-1448*rowScale)/2,height*.658-135*rowScale,rowScale);
   const textScale=Math.min(width*.86/1405,height*.154/151);
-  const left=(width-1405*textScale)/2;
-  const separate=left<inset+155*unit;
-  const lift=separate?Math.max(0,54*unit-height*.037):0;
-  place(description,left,height*.963-151*textScale-lift,textScale);
-  if(lift)place(photos,(width-1448*rowScale)/2,height*.658-135*rowScale-lift,rowScale);
-  place(copyright,inset-20*unit,height-62*unit,unit);
+  place(description,(width-1405*textScale)/2,height*.963-151*textScale,textScale);
 }
