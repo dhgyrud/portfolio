@@ -66,7 +66,8 @@ function syncMenu(page){
 const playback=new IntersectionObserver(entries=>{
  for(const {target,isIntersecting} of entries){
    if(!target.isConnected)continue;
-   if(isIntersecting){target.muted=true;target.play().catch(()=>{})}
+   if(isIntersecting){if(!target.hasAttribute('src') && target.dataset.src)target.src=target.dataset.src;
+   target.muted=true;target.play().catch(()=>{})}
    else target.pause();
  }
 });
