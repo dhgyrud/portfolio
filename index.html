@@ -1442,14 +1442,15 @@ function syncMenu(page){
  }
  links.forEach(a=>a.hidden=true);
  const w=innerWidth,h=innerHeight;
- const scale=mobile?Math.min(w/402,h/881):Math.min(w/1910,h/982);
+ const scale=mobile?Math.min(w/402,1):Math.min(w/1910,h/982);
+ const verticalScale=mobile?Math.min(scale,h/881):scale;
  const inset=Math.min(w*.023,44*scale);
  const detail=mobile && page.querySelector('a[aria-label="back to list"]');
  const menuLeft=detail?35*main.clientWidth/402:22*scale;
  const snap=n=>Math.round(n*devicePixelRatio)/devicePixelRatio;
  Array.from(navigation.children).forEach((a,i)=>{
    const x=mobile?menuLeft-(i?6.16:1)*scale:inset-(i?10:3)*scale;
-   const y=mobile?(i?109+(i-1)*41.33:55)*scale:i?h*.12+(i-1)*59*scale:h*.035;
+   const y=mobile?(i?109+(i-1)*41.33:55)*verticalScale:i?h*.12+(i-1)*59*scale:h*.035;
    Object.assign(a.style,{left:snap(x)+'px',top:snap(y)+'px',transform:'scale('+scale+')'});
    if(mobile)a.style.setProperty('left',snap(x)+'px','important');
  });
@@ -1494,9 +1495,6 @@ function fit(){
       const [x,y]=original.get(node);
       position(node,width-gutter-(383.97-x)*stripScale,stripTop+(y-547)*stripScale,stripScale);
     }
-    Array.from(navigation.children).forEach((node,i)=>{
-      position(node,(i?15.84:21)*scale,(i?109+(i-1)*41.33:55)*scale);
-    });
     return;
   }
   const about=/-(home|about|cv|contact)$/.test(current);
