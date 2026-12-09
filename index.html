@@ -1414,7 +1414,7 @@ function syncMenu(page){
  const inset=Math.min(w*.023,44*scale);
  const snap=n=>Math.round(n*devicePixelRatio)/devicePixelRatio;
  Array.from(navigation.children).forEach((a,i)=>{
-   const x=mobile?(w-402*scale)/2+(i?20:25)*scale:inset-(i?10:3)*scale;
+   const x=mobile?12-(i?5:0)*scale:inset-(i?10:3)*scale;
    const y=mobile?(i?118+(i-1)*41.33:65)*scale:i?h*.12+(i-1)*59*scale:h*.035;
    Object.assign(a.style,{left:snap(x)+'px',top:snap(y)+'px',transform:'scale('+scale+')'});
  });
